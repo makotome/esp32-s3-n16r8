@@ -3,9 +3,7 @@
 
 #include <Arduino.h>
 #include "otto_robot_module.h"
-#include "esp_sr_voice_control.h"
 #include "serial_control_module.h"
-#include "voice_command_handler.h"
 
 // 系统初始化模块类
 class SystemInitModule
@@ -13,9 +11,7 @@ class SystemInitModule
 private:
     // 模块指针
     OttoRobotModule *otto_robot;
-    ESPSRVoiceControl *voice_control;
     SerialControlModule *serial_control;
-    VoiceCommandHandler *voice_handler;
 
     // 状态标志
     bool *voice_enabled_flag;
@@ -36,9 +32,7 @@ public:
 
     // 主要初始化函数
     bool initializeSystem(OttoRobotModule *otto_robot_ptr,
-                          ESPSRVoiceControl *voice,
                           SerialControlModule *serial,
-                          VoiceCommandHandler *handler,
                           bool *voice_flag);
 
     // 状态查询

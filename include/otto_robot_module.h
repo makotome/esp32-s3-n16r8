@@ -86,6 +86,7 @@ public:
     void adjust_right_foot_trim(int adjustment); // 调整右脚trim值
 
     // 基本控制函数
+    void all_actions_test();
     void home();
     void set_speed(uint16_t speed);
     void set_size(uint16_t size);

@@ -4,10 +4,10 @@
 SystemInitModule systemInit;
 
 SystemInitModule::SystemInitModule()
-    : otto_robot(nullptr), voice_control(nullptr),
-      serial_control(nullptr), voice_handler(nullptr),
+    : otto_robot(nullptr),
+      serial_control(nullptr),
       voice_enabled_flag(nullptr),
-      otto_initialized(false), voice_initialized(false)
+      otto_initialized(false)
 {
 }
 
@@ -16,16 +16,12 @@ SystemInitModule::~SystemInitModule()
 }
 
 bool SystemInitModule::initializeSystem(OttoRobotModule *otto_robot_ptr,
-                                        ESPSRVoiceControl *voice,
                                         SerialControlModule *serial,
-                                        VoiceCommandHandler *handler,
                                         bool *voice_flag)
 {
     // 保存模块指针
     otto_robot = otto_robot_ptr;
-    voice_control = voice;
     serial_control = serial;
-    voice_handler = handler;
     voice_enabled_flag = voice_flag;
 
     print_startup_banner();
@@ -108,39 +104,6 @@ bool SystemInitModule::init_otto_robot()
     }
 }
 
-bool SystemInitModule::init_voice_recognition()
-{
-    Serial.println("\n--- 初始化ESP-SR语音识别系统 ---");
-
-    if (!voice_control)
-    {
-        Serial.println("✗ 语音控制模块指针为空");
-        return false;
-    }
-
-    printHardwareRequirements();
-
-    bool voice_ok = voice_control->init();
-    if (voice_ok)
-    {
-        Serial.println("✓ ESP-SR语音识别系统初始化成功");
-        voice_control->startListening();
-        voice_control->printAvailableCommands();
-        return true;
-    }
-    else
-    {
-        Serial.println("✗ ESP-SR语音识别系统初始化失败");
-        Serial.println("原因可能:");
-        Serial.println("  1. 未检测到PSRAM");
-        Serial.println("  2. 未连接ICS-43434麦克风");
-        Serial.println("  3. 引脚连接错误");
-        Serial.println("  4. ESP-SR库未正确安装");
-        Serial.println("将继续使用串口控制模式");
-        return false;
-    }
-}
-
 void SystemInitModule::init_control_modules()
 {
     Serial.println("\n--- 初始化控制模块 ---");
@@ -148,15 +111,8 @@ void SystemInitModule::init_control_modules()
     // 初始化串口控制模块
     if (serial_control)
     {
-        serial_control->init(otto_robot, voice_control, voice_enabled_flag);
+        serial_control->init(otto_robot, voice_enabled_flag);
         Serial.println("✓ 串口控制模块初始化完成");
-    }
-
-    // 初始化语音命令处理模块
-    if (voice_handler)
-    {
-        voice_handler->init(otto_robot, voice_control);
-        Serial.println("✓ 语音命令处理模块初始化完成");
     }
 }
 

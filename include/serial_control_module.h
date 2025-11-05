@@ -3,14 +3,12 @@
 
 #include <Arduino.h>
 #include "otto_robot_module.h"
-#include "esp_sr_voice_control.h"
 
 // 串口控制模块类
 class SerialControlModule
 {
 private:
     OttoRobotModule *otto_robot;
-    ESPSRVoiceControl *voice_control;
     bool *voice_enabled_flag;
 
     // 私有辅助函数
@@ -21,7 +19,6 @@ private:
     void servo_sweep_test();
     bool parse_trim_command(const String &input);
     bool parse_servo_angle_command(const String &input);
-    void handle_voice_system_commands(const String &input);
     void handle_basic_commands(char cmd);
     void handle_advanced_commands(char cmd);
 
@@ -30,7 +27,7 @@ public:
     ~SerialControlModule();
 
     // 初始化
-    void init(OttoRobotModule *otto_robot_ptr, ESPSRVoiceControl *voice, bool *voice_flag);
+    void init(OttoRobotModule *otto_robot_ptr, bool *voice_flag);
 
     // 主要处理函数
     void processSerialInput();

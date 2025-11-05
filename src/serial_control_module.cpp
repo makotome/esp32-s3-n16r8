@@ -5,7 +5,7 @@
 SerialControlModule serialControl;
 
 SerialControlModule::SerialControlModule()
-    : otto_robot(nullptr), voice_control(nullptr), voice_enabled_flag(nullptr)
+    : otto_robot(nullptr), voice_enabled_flag(nullptr)
 {
 }
 
@@ -13,10 +13,9 @@ SerialControlModule::~SerialControlModule()
 {
 }
 
-void SerialControlModule::init(OttoRobotModule *otto_robot_ptr, ESPSRVoiceControl *voice, bool *voice_flag)
+void SerialControlModule::init(OttoRobotModule *otto_robot_ptr, bool *voice_flag)
 {
     otto_robot = otto_robot_ptr;
-    voice_control = voice;
     voice_enabled_flag = voice_flag;
 }
 
@@ -30,13 +29,6 @@ void SerialControlModule::processSerialInput()
 
     if (input.length() == 0)
         return;
-
-    // 处理语音系统命令
-    if (input.startsWith("voice"))
-    {
-        handle_voice_system_commands(input);
-        return;
-    }
 
     // 处理trim调整命令
     if (parse_trim_command(input))
@@ -79,62 +71,6 @@ void SerialControlModule::processSerialInput()
     else
     {
         Serial.println("无效命令，输入 'm' 查看菜单");
-    }
-}
-
-void SerialControlModule::handle_voice_system_commands(const String &input)
-{
-    if (!voice_control || !voice_enabled_flag)
-    {
-        Serial.println("错误：语音控制系统未初始化");
-        return;
-    }
-
-    if (input == "voice on")
-    {
-        if (!*voice_enabled_flag)
-        {
-            bool voice_ok = voice_control->init();
-            if (voice_ok)
-            {
-                *voice_enabled_flag = true;
-                voice_control->startListening();
-                Serial.println("✓ ESP-SR语音控制已启用");
-                Serial.println("现在可以说 \"嗨乐鑫\" 来唤醒Otto了！");
-            }
-            else
-            {
-                Serial.println("✗ ESP-SR语音识别系统初始化失败");
-            }
-        }
-        else
-        {
-            *voice_enabled_flag = true;
-            voice_control->startListening();
-            Serial.println("✓ ESP-SR语音控制已重新启用");
-        }
-    }
-    else if (input == "voice off")
-    {
-        *voice_enabled_flag = false;
-        voice_control->stopListening();
-        Serial.println("✓ ESP-SR语音控制已禁用");
-    }
-    else if (input == "voice status")
-    {
-        voice_control->printStatus();
-    }
-    else if (input == "voice commands")
-    {
-        voice_control->printAvailableCommands();
-    }
-    else if (input == "voice menu")
-    {
-        print_voice_control_menu();
-    }
-    else
-    {
-        Serial.println("未知的语音命令，输入 'voice menu' 查看帮助");
     }
 }
 

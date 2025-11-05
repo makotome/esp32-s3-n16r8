@@ -142,6 +142,39 @@ void OttoRobotModule::clear_trims_from_eeprom()
     ESP_LOGI(TAG, "All servo trims cleared and saved to EEPROM (all set to 0)");
 }
 
+void OttoRobotModule::all_actions_test()
+{
+    // 测试所有动作
+    ESP_LOGI(TAG, "开始执行Otto所有动作测试...");
+    // 前进5步
+    walk_forward(5, 1000);
+    // 后退5步
+    walk_backward(5, 1000);
+    // 左转90度
+    turn_left(5, 1000);
+    // 右转90度
+    turn_right(5, 1000);
+    // 左侧弯腰
+    bend_left(1, 1000);
+    // 右侧弯腰
+    bend_right(1, 1000);
+    // 左腿摇晃
+    shake_left(1, 1000);
+    // 右腿摇晃
+    shake_right(1, 1000);
+    // 上下运动
+    up_down(1, 1000);
+    // 摆动
+    swing(1, 1000);
+    // 踮脚摆动
+    tiptoe_swing(1, 1000);
+    // 颤抖
+    jitter(1, 1000);
+    // 上升转圈
+    ascendingTurn(1, 1000);
+    ESP_LOGI(TAG, "Otto所有动作测试完成");
+}
+
 void OttoRobotModule::home()
 {
     if (!initialized)

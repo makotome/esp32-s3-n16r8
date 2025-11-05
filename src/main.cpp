@@ -1,14 +1,10 @@
 #include <Arduino.h>
 #include "otto_robot_module.h"
-#include "esp_sr_voice_control.h"
 #include "serial_control_module.h"
-#include "voice_command_handler.h"
 
 // 全局模块实例
 OttoRobotModule otto_robot;
-ESPSRVoiceControl voice_control;
 SerialControlModule serial_control;
-VoiceCommandHandler voice_handler;
 bool voice_enabled = false;
 
 void setup()
@@ -45,37 +41,22 @@ void setup()
     }
     Serial.println("✅ Otto机器人初始化成功");
 
-    // 2. 初始化语音识别（可选）
-    Serial.println("初始化ESP-SR语音识别...");
-    if (voice_control.init())
-    {
-        Serial.println("✅ 语音识别初始化成功");
-        voice_enabled = true;
-        voice_control.startListening();
-    }
-    else
-    {
-        Serial.println("⚠️  语音识别初始化失败，将使用串口控制");
-        voice_enabled = false;
-    }
-
     // 3. 初始化控制模块
-    serial_control.init(&otto_robot, &voice_control, &voice_enabled);
-    voice_handler.init(&otto_robot, &voice_control);
+    serial_control.init(&otto_robot, &voice_enabled);
 
     Serial.println("✅ 系统初始化完成");
     Serial.println("=== Otto机器人就绪 ===");
     Serial.println("支持串口控制和语音控制");
     Serial.println("输入 m 查看串口命令");
+
+    // 4. 开始执行机器人所有动作测试
+    Serial.println("开始执行机器人所有动作测试...");
+    otto_robot.all_actions_test();
 }
 
 void loop()
 {
     // 处理串口输入（串口控制）
     serial_control.processSerialInput();
-
-    // 处理语音命令（语音控制）
-    voice_handler.processVoiceCommands();
-
     delay(10); // 小延时避免看门狗重置
 }
